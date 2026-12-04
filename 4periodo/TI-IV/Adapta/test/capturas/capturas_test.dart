@@ -1,6 +1,7 @@
 @Tags(['capturas'])
 library;
 
+import 'dart:async';
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -53,21 +54,25 @@ void main() {
 
   /// Sem [comConta], o app aparece como quem abre pela primeira vez. Com
   /// [comoAdmin], quem entrou é do grupo e enxerga o painel.
-  Widget app({bool comConta = true, bool comoAdmin = false, Usuario? quem}) =>
-      RepaintBoundary(
-        key: chaveRaiz,
-        child: ProviderScope(
-          overrides: [
-            bancoProvider.overrideWithValue(banco),
-            aceleracaoProvider.overrideWithValue(const Stream.empty()),
-            if (comConta)
-              sessaoProvider.overrideWith(
-                () => _SessaoFixa(quem ?? (comoAdmin ? admin : aluno)),
-              ),
-          ],
-          child: const AdaptaApp(),
-        ),
-      );
+  Widget app({
+    bool comConta = true,
+    bool comoAdmin = false,
+    Usuario? quem,
+    Stream<Aceleracao>? sensor,
+  }) => RepaintBoundary(
+    key: chaveRaiz,
+    child: ProviderScope(
+      overrides: [
+        bancoProvider.overrideWithValue(banco),
+        aceleracaoProvider.overrideWithValue(sensor ?? const Stream.empty()),
+        if (comConta)
+          sessaoProvider.overrideWith(
+            () => _SessaoFixa(quem ?? (comoAdmin ? admin : aluno)),
+          ),
+      ],
+      child: const AdaptaApp(),
+    ),
+  );
 
   /// O banco responde em tempo real: sem o `runAsync`, as listas saem vazias.
   Future<void> assentar(WidgetTester tester) async {
@@ -115,6 +120,7 @@ void main() {
     bool comConta = true,
     bool comoAdmin = false,
     Usuario? quem,
+    Stream<Aceleracao>? sensor,
   }) async {
     tester.view.physicalSize = const Size(390 * 2, 844 * 2);
     tester.view.devicePixelRatio = 2;
@@ -124,7 +130,7 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearPlatformBrightnessTestValue);
     await tester.pumpWidget(
-      app(comConta: comConta, comoAdmin: comoAdmin, quem: quem),
+      app(comConta: comConta, comoAdmin: comoAdmin, quem: quem, sensor: sensor),
     );
     await assentar(tester);
     await precarregarImagens(tester);
@@ -203,6 +209,42 @@ void main() {
       await capturar(tester, '24_fila_depois$sufixo');
       ir(tester, '/');
     }
+  }, skip: !ativo);
+
+  testWidgets('questao relampago', (tester) async {
+    final sensor = StreamController<Aceleracao>.broadcast();
+    addTearDown(sensor.close);
+    final ana = await tester.runAsync(() async {
+      final db = await banco.db;
+      final id = await db.insert('Usuario', {
+        'nome': 'Ana Souza',
+        'email': 'ana3@adapta.test',
+        'tipo': 'aluno',
+      });
+      return Usuario(id: id, nome: 'Ana Souza', email: 'ana@adapta.test');
+    });
+    await iniciar(tester, quem: ana, sensor: sensor.stream);
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(MaterialApp)),
+    );
+    await tester.runAsync(() async {
+      final servico = await container.read(servicoAprendizadoProvider.future);
+      await servico.carregarDemo(ana!, PerfilDemo.ana);
+    });
+    container.read(versaoAprendizadoProvider.notifier).state++;
+    await assentar(tester);
+    for (final forca in [20.0, 0.0, 20.0]) {
+      sensor.add((x: forca, y: 0, z: 0));
+      await tester.pump();
+    }
+    for (
+      var i = 0;
+      i < 20 && find.byKey(const Key('painel_relampago')).evaluate().isEmpty;
+      i++
+    ) {
+      await assentar(tester);
+    }
+    await capturar(tester, '25_questao_relampago');
   }, skip: !ativo);
 
   testWidgets('painel administrativo', (tester) async {
