@@ -1,0 +1,34 @@
+\paragraph{Método exato.} O método exato provou a otimalidade em \nResolvidas{} das 40 instâncias,
+inclusive em instâncias com $|V|=\maiorResolvida$. Em todas elas o raio encontrado é igual ao raio
+ótimo de referência. Nas \nAbertas{} instâncias em que o limite de tempo foi atingido
+(\listaAbertas), o método devolve a melhor solução encontrada e um intervalo que contém o ótimo; o
+raio devolvido ficou no máximo \razaoAbertasMax{} vezes o ótimo, sempre melhor ou igual ao de
+Gonzalez com $n$ inícios, que é o ponto de partida da busca binária.
+
+\paragraph{Método de Gonzalez.} Nenhuma solução de Gonzalez ultrapassou a garantia teórica de
+razão 2 (Figura~\ref{fig:razao}). Com o vértice 1 como início, a razão variou de \razaoUmMin{} a
+\razaoUmMax{}, com média \razaoUmMedia{}. Executar o algoritmo a partir de todos os $n$ vértices e
+ficar com o melhor raio reduziu a razão média para \razaoNMedia{} (entre \razaoNMin{} e
+\razaoNMax{}). Mesmo assim, a variante com $n$ inícios atingiu o ótimo em \nGznOtimoTexto:
+o algoritmo escolhe sempre o vértice mais distante, que tende a ser um vértice da ``periferia'' do
+grafo, e não um bom centro. Essa é a principal limitação de eficácia do método, e o preço da sua
+rapidez.
+
+\subsubsection*{Divergência na instância 13}\label{sec:divergencia}
+
+Para a instância 13 ($|V|=300$, $k=30$), a Tabela~1 do enunciado informa raio 35, mas o método
+exato provou que o raio ótimo é 36. Para descartar um erro de implementação, o resultado foi
+verificado de três formas independentes:
+\begin{enumerate}
+  \item o método exato foi executado também sem a regra de eliminação de candidatos dominados, e
+        provou o mesmo valor (após cerca de 9 minutos);
+  \item o problema de decisão foi formulado como programação linear inteira -- minimizar
+        $\sum_v x_v$ sujeito a $\sum_{c\in N_r[v]} x_c \ge 1$ para todo $v$, com $x\in\{0,1\}^n$ --
+        e resolvido pelo \emph{solver} HiGHS (via SciPy, script \texttt{validacao/verifica\_pli.py}).
+        Com $r=35$, o número mínimo de centros é 32, maior que $k=30$; com $r=36$, é 30;
+  \item a matriz também foi construída com as outras regras possíveis para arestas repetidas
+        (manter o primeiro custo, ou o menor), e o ótimo continuou 36.
+\end{enumerate}
+A mesma verificação por programação inteira confirmou os raios da Tabela~1 nas outras 39 instâncias
+(arquivo \texttt{resultados/verificacao\_pli.txt}). Por isso, nas razões deste relatório, o ótimo
+da instância 13 é considerado 36.

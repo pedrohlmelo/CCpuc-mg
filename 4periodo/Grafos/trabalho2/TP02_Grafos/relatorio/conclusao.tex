@@ -1,0 +1,21 @@
+Este trabalho implementou e comparou duas formas de resolver o problema dos $k$-centros nas 40
+instâncias de $p$-medianas da OR-Library, após transformá-las em grafos completos por
+Floyd-Warshall.
+
+O método exato -- busca binária sobre os valores de distância, com um \emph{branch-and-bound} não
+recursivo que usa escolha \emph{fail-first}, proibição de candidatos já testados, eliminação de
+candidatos dominados e limite inferior por empacotamento -- provou o ótimo em \nResolvidas{} das 40
+instâncias dentro do limite de \limiteTexto{}, e nas demais devolveu uma solução com intervalo de
+otimalidade. Seu tempo depende muito mais da relação entre $k$ e $n$ do que de $|V|$ sozinho, e
+as instâncias de $k$ intermediário são as mais difíceis.
+
+O método de Gonzalez executou em milissegundos em todas as instâncias, sempre dentro da garantia
+de razão 2, com razão média de \razaoUmMedia{} a partir de um vértice e de \razaoNMedia{} com o
+melhor entre os $n$ vértices iniciais. É, portanto, a opção adequada quando a instância é grande
+demais para o método exato ou quando a resposta precisa ser imediata. O método exato é a opção
+quando a qualidade da solução importa mais que o tempo, e funciona melhor quando começa pelos
+limites fornecidos por Gonzalez.
+
+Por fim, os experimentos mostraram que o raio ótimo da instância 13 é 36, e não 35 como informa a
+Tabela~1 do enunciado, o que foi confirmado por uma formulação independente em programação
+linear inteira.

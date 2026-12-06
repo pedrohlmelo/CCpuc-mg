@@ -1,0 +1,56 @@
+\newcommand{\nResolvidas}{35}
+\newcommand{\nCorretas}{35}
+\newcommand{\nAbertas}{5}
+\newcommand{\nAbertasComOtimo}{0}
+\newcommand{\razaoUmMedia}{1{,}49}
+\newcommand{\razaoUmMax}{1{,}79}
+\newcommand{\razaoNMedia}{1{,}30}
+\newcommand{\razaoNMax}{1{,}53}
+\newcommand{\razaoNMin}{1{,}07}
+\newcommand{\razaoUmMin}{1{,}24}
+\newcommand{\nGzUmOtimo}{0}
+\newcommand{\razaoAbertasMax}{1{,}20}
+\newcommand{\tempoExatoMaxResolvida}{108.854}
+\newcommand{\nResolvidasRapidas}{27}
+\newcommand{\nGznOtimoTexto}{nenhuma das 40 instâncias}
+\newcommand{\listaAbertas}{18, 19, 23, 33, 40}
+\newcommand{\maiorResolvida}{900}
+\newcommand{\tempoExatoTotal}{29{,}3}
+\newcommand{\tempoGznMax}{59{,}6}
+\newcommand{\tempoGzUmMax}{0{,}080}
+\newcommand{\tempoPreparoMax}{257}
+
+\newcommand{\graficoTempos}{
+\begin{tikzpicture}
+\begin{semilogyaxis}[width=0.95\textwidth, height=8cm, xlabel={Instância}, ylabel={Tempo (ms)}, xmin=0, xmax=41, xtick={1,5,10,15,20,25,30,35,40}, grid=major, legend style={at={(0.5,-0.15)}, anchor=north, legend columns=2}, legend cell align=left]
+\addplot[only marks, mark=*, blue] coordinates {(1,21.4) (2,13.5) (3,3.7) (4,2.4) (5,2.8) (6,14.3) (7,133.9) (8,6.7) (9,5.1) (10,4.0) (11,6.1) (12,26.2) (13,74.2) (14,524.9) (15,1119.2) (16,5.1) (17,1116.9) (20,20.1) (21,63.1) (22,50901.2) (24,92.1) (25,36.4) (26,45.9) (27,5727.2) (28,57515.9) (29,40.0) (30,62.8) (31,71.1) (32,108853.9) (34,62.4) (35,30.0) (36,28198.1) (37,53.2) (38,58.3) (39,2534.9)};
+\addlegendentry{Exato (ótimo provado)}
+\addplot[only marks, mark=x, red, thick, mark size=3pt] coordinates {(18,300004.8) (19,300006.3) (23,300000.8) (33,300000.6) (40,300000.9)};
+\addlegendentry{Exato (limite de tempo)}
+\addplot[only marks, mark=square*, orange] coordinates {(1,0.29) (2,0.66) (3,0.61) (4,1.12) (5,1.87) (6,1.28) (7,0.61) (8,1.01) (9,1.76) (10,2.47) (11,0.42) (12,0.94) (13,2.78) (14,5.27) (15,8.23) (16,0.6) (17,1.68) (18,6.22) (19,11.48) (20,17.9) (21,1.13) (22,2.39) (23,11.43) (24,21.09) (25,33.07) (26,1.37) (27,3.11) (28,18.47) (29,34.97) (30,56.39) (31,1.98) (32,4.24) (33,29.44) (34,56.19) (35,2.29) (36,5.18) (37,41.9) (38,2.5) (39,6.54) (40,59.65)};
+\addlegendentry{Gonzalez ($n$ inícios)}
+\addplot[only marks, mark=triangle*, green!50!black] coordinates {(1,0.0091) (2,0.0056) (3,0.0054) (4,0.0101) (5,0.0176) (6,0.0061) (7,0.0019) (8,0.003) (9,0.0053) (10,0.0084) (11,0.001) (12,0.0018) (13,0.0058) (14,0.0117) (15,0.0192) (16,0.0012) (17,0.0023) (18,0.0107) (19,0.0209) (20,0.0351) (21,0.0014) (22,0.003) (23,0.0157) (24,0.0333) (25,0.0571) (26,0.0017) (27,0.0095) (28,0.0231) (29,0.0472) (30,0.0802) (31,0.0019) (32,0.0048) (33,0.0314) (34,0.0691) (35,0.0023) (36,0.0046) (37,0.042) (38,0.0024) (39,0.0054) (40,0.0522)};
+\addlegendentry{Gonzalez (1 início)}
+\end{semilogyaxis}
+\end{tikzpicture}}
+
+\newcommand{\graficoRazao}{
+\begin{tikzpicture}
+\begin{axis}[width=0.95\textwidth, height=7cm, xlabel={Instância}, ylabel={Raio obtido / raio ótimo}, xmin=0, xmax=41, ymin=0.9, ymax=2.1, xtick={1,5,10,15,20,25,30,35,40}, grid=major, legend pos=north west, legend cell align=left]
+\addplot[dashed, gray, domain=0:41] {2};
+\addlegendentry{Garantia teórica (2)}
+\addplot[only marks, mark=triangle*, green!50!black] coordinates {(1,1.4646) (2,1.3367) (3,1.6559) (4,1.5405) (5,1.4792) (6,1.6429) (7,1.5000) (8,1.4909) (9,1.5405) (10,1.5500) (11,1.2373) (12,1.3922) (13,1.6389) (14,1.5385) (15,1.3889) (16,1.7872) (17,1.4359) (18,1.5714) (19,1.5556) (20,1.4615) (21,1.3250) (22,1.4737) (23,1.5455) (24,1.5333) (25,1.3636) (26,1.3158) (27,1.3438) (28,1.5556) (29,1.4615) (30,1.5556) (31,1.4000) (32,1.5517) (33,1.6667) (34,1.5455) (35,1.2667) (36,1.5185) (37,1.6667) (38,1.3448) (39,1.5217) (40,1.6154)};
+\addlegendentry{Gonzalez (1 início)}
+\addplot[only marks, mark=square*, orange] coordinates {(1,1.2205) (2,1.1939) (3,1.3333) (4,1.2432) (5,1.2917) (6,1.1667) (7,1.3281) (8,1.2909) (9,1.3243) (10,1.4500) (11,1.1525) (12,1.2941) (13,1.3611) (14,1.3846) (15,1.2778) (16,1.1064) (17,1.2308) (18,1.3929) (19,1.5000) (20,1.3077) (21,1.1250) (22,1.2368) (23,1.4545) (24,1.4000) (25,1.3636) (26,1.1316) (27,1.1875) (28,1.3889) (29,1.3846) (30,1.4444) (31,1.2000) (32,1.2759) (33,1.5333) (34,1.4545) (35,1.1333) (36,1.2593) (37,1.5333) (38,1.0690) (39,1.2174) (40,1.4615)};
+\addlegendentry{Gonzalez ($n$ inícios)}
+\addplot[only marks, mark=*, blue] coordinates {(1,1.0000) (2,1.0000) (3,1.0000) (4,1.0000) (5,1.0000) (6,1.0000) (7,1.0000) (8,1.0000) (9,1.0000) (10,1.0000) (11,1.0000) (12,1.0000) (13,1.0000) (14,1.0000) (15,1.0000) (16,1.0000) (17,1.0000) (18,1.0714) (19,1.0556) (20,1.0000) (21,1.0000) (22,1.0000) (23,1.0909) (24,1.0000) (25,1.0000) (26,1.0000) (27,1.0000) (28,1.0000) (29,1.0000) (30,1.0000) (31,1.0000) (32,1.0000) (33,1.2000) (34,1.0000) (35,1.0000) (36,1.0000) (37,1.0000) (38,1.0000) (39,1.0000) (40,1.1538)};
+\addlegendentry{Exato}
+\end{axis}
+\end{tikzpicture}}
+
+\newcommand{\graficoGonzalezN}{
+\begin{tikzpicture}
+\begin{loglogaxis}[width=0.7\textwidth, height=6.5cm, xlabel={$n \cdot |V| \cdot k$}, ylabel={Tempo de Gonzalez ($n$ inícios) em ms}, grid=major]
+\addplot[only marks, mark=square*, orange] coordinates {(50000,0.29) (100000,0.66) (100000,0.61) (200000,1.12) (330000,1.87) (200000,1.28) (400000,0.61) (800000,1.01) (1600000,1.76) (2680000,2.47) (450000,0.42) (900000,0.94) (2700000,2.78) (5400000,5.27) (9000000,8.23) (800000,0.6) (1600000,1.68) (6400000,6.22) (12800000,11.48) (21280000,17.9) (1250000,1.13) (2500000,2.39) (12500000,11.43) (25000000,21.09) (41750000,33.07) (1800000,1.37) (3600000,3.11) (21600000,18.47) (43200000,34.97) (72000000,56.39) (2450000,1.98) (4900000,4.24) (34300000,29.44) (68600000,56.19) (3200000,2.29) (6400000,5.18) (51200000,41.9) (4050000,2.5) (8100000,6.54) (72900000,59.65)};
+\end{loglogaxis}
+\end{tikzpicture}}

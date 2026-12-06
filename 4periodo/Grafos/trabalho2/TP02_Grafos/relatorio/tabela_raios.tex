@@ -1,0 +1,50 @@
+\setlength{\tabcolsep}{4.5pt}
+\begin{longtable}{rrrr|rr|rr|rcr}
+\caption{Raios obtidos (eficácia). Raio* é o raio ótimo da Tabela~1 do enunciado, exceto na instância 13 ($^\ddagger$), em que a tabela informa 35 e o ótimo é 36 (Seção~\ref{sec:divergencia}). A razão é o raio obtido dividido por Raio*. Na coluna ``Status'', \checkmark{} indica otimalidade provada e \textdagger{} indica que o limite de tempo foi atingido; nesse caso é mostrado o intervalo $[\mathrm{LI}, \mathrm{LS}]$ provado.}\label{tab:raios}\\
+\toprule
+ & & & & \multicolumn{2}{c|}{Gonzalez (1 início)} & \multicolumn{2}{c|}{Gonzalez ($n$ inícios)} & \multicolumn{3}{c}{Exato} \\
+Inst. & $|V|$ & $k$ & Raio* & raio & razão & raio & razão & raio & status & intervalo \\ \midrule\endfirsthead
+\toprule  & & & & \multicolumn{2}{c|}{Gonzalez (1 início)} & \multicolumn{2}{c|}{Gonzalez ($n$ inícios)} & \multicolumn{3}{c}{Exato} \\
+Inst. & $|V|$ & $k$ & Raio* & raio & razão & raio & razão & raio & status & intervalo \\ \midrule\endhead
+\bottomrule\endfoot
+01 & 100 & 5 & 127 & 186 & 1{,}46 & 155 & 1{,}22 & 127 & \checkmark & -- \\
+02 & 100 & 10 & 98 & 131 & 1{,}34 & 117 & 1{,}19 & 98 & \checkmark & -- \\
+03 & 100 & 10 & 93 & 154 & 1{,}66 & 124 & 1{,}33 & 93 & \checkmark & -- \\
+04 & 100 & 20 & 74 & 114 & 1{,}54 & 92 & 1{,}24 & 74 & \checkmark & -- \\
+05 & 100 & 33 & 48 & 71 & 1{,}48 & 62 & 1{,}29 & 48 & \checkmark & -- \\
+06 & 200 & 5 & 84 & 138 & 1{,}64 & 98 & 1{,}17 & 84 & \checkmark & -- \\
+07 & 200 & 10 & 64 & 96 & 1{,}50 & 85 & 1{,}33 & 64 & \checkmark & -- \\
+08 & 200 & 20 & 55 & 82 & 1{,}49 & 71 & 1{,}29 & 55 & \checkmark & -- \\
+09 & 200 & 40 & 37 & 57 & 1{,}54 & 49 & 1{,}32 & 37 & \checkmark & -- \\
+10 & 200 & 67 & 20 & 31 & 1{,}55 & 29 & 1{,}45 & 20 & \checkmark & -- \\
+11 & 300 & 5 & 59 & 73 & 1{,}24 & 68 & 1{,}15 & 59 & \checkmark & -- \\
+12 & 300 & 10 & 51 & 71 & 1{,}39 & 66 & 1{,}29 & 51 & \checkmark & -- \\
+13 & 300 & 30 & 36$^\ddagger$ & 59 & 1{,}64 & 49 & 1{,}36 & 36 & \checkmark & -- \\
+14 & 300 & 60 & 26 & 40 & 1{,}54 & 36 & 1{,}38 & 26 & \checkmark & -- \\
+15 & 300 & 100 & 18 & 25 & 1{,}39 & 23 & 1{,}28 & 18 & \checkmark & -- \\
+16 & 400 & 5 & 47 & 84 & 1{,}79 & 52 & 1{,}11 & 47 & \checkmark & -- \\
+17 & 400 & 10 & 39 & 56 & 1{,}44 & 48 & 1{,}23 & 39 & \checkmark & -- \\
+18 & 400 & 40 & 28 & 44 & 1{,}57 & 39 & 1{,}39 & 30 & \textdagger & [27, 30] \\
+19 & 400 & 80 & 18 & 28 & 1{,}56 & 27 & 1{,}50 & 19 & \textdagger & [18, 19] \\
+20 & 400 & 133 & 13 & 19 & 1{,}46 & 17 & 1{,}31 & 13 & \checkmark & -- \\
+21 & 500 & 5 & 40 & 53 & 1{,}32 & 45 & 1{,}12 & 40 & \checkmark & -- \\
+22 & 500 & 10 & 38 & 56 & 1{,}47 & 47 & 1{,}24 & 38 & \checkmark & -- \\
+23 & 500 & 50 & 22 & 34 & 1{,}55 & 32 & 1{,}45 & 24 & \textdagger & [21, 24] \\
+24 & 500 & 100 & 15 & 23 & 1{,}53 & 21 & 1{,}40 & 15 & \checkmark & -- \\
+25 & 500 & 167 & 11 & 15 & 1{,}36 & 15 & 1{,}36 & 11 & \checkmark & -- \\
+26 & 600 & 5 & 38 & 50 & 1{,}32 & 43 & 1{,}13 & 38 & \checkmark & -- \\
+27 & 600 & 10 & 32 & 43 & 1{,}34 & 38 & 1{,}19 & 32 & \checkmark & -- \\
+28 & 600 & 60 & 18 & 28 & 1{,}56 & 25 & 1{,}39 & 18 & \checkmark & -- \\
+29 & 600 & 120 & 13 & 19 & 1{,}46 & 18 & 1{,}38 & 13 & \checkmark & -- \\
+30 & 600 & 200 & 9 & 14 & 1{,}56 & 13 & 1{,}44 & 9 & \checkmark & -- \\
+31 & 700 & 5 & 30 & 42 & 1{,}40 & 36 & 1{,}20 & 30 & \checkmark & -- \\
+32 & 700 & 10 & 29 & 45 & 1{,}55 & 37 & 1{,}28 & 29 & \checkmark & -- \\
+33 & 700 & 70 & 15 & 25 & 1{,}67 & 23 & 1{,}53 & 18 & \textdagger & [13, 18] \\
+34 & 700 & 140 & 11 & 17 & 1{,}55 & 16 & 1{,}45 & 11 & \checkmark & -- \\
+35 & 800 & 5 & 30 & 38 & 1{,}27 & 34 & 1{,}13 & 30 & \checkmark & -- \\
+36 & 800 & 10 & 27 & 41 & 1{,}52 & 34 & 1{,}26 & 27 & \checkmark & -- \\
+37 & 800 & 80 & 15 & 25 & 1{,}67 & 23 & 1{,}53 & 15 & \checkmark & -- \\
+38 & 900 & 5 & 29 & 39 & 1{,}34 & 31 & 1{,}07 & 29 & \checkmark & -- \\
+39 & 900 & 10 & 23 & 35 & 1{,}52 & 28 & 1{,}22 & 23 & \checkmark & -- \\
+40 & 900 & 90 & 13 & 21 & 1{,}62 & 19 & 1{,}46 & 15 & \textdagger & [11, 15] \\
+\end{longtable}

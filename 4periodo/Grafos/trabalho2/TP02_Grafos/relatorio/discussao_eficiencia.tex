@@ -1,0 +1,52 @@
+\paragraph{Método de Gonzalez.} O tempo de Gonzalez com um início ficou abaixo de
+\tempoGzUmMax{}\,ms em todas as instâncias, o que é coerente com o custo $O(nk)$. A variante com
+$n$ inícios custa $O(n^2k)$ e levou no máximo \tempoGznMax{}\,ms; a Figura~\ref{fig:gzn} mostra que
+o seu tempo cresce linearmente com $n^2k$, como previsto. Em ambos os casos o custo dominante do
+processo é o preparo da instância pelo Floyd-Warshall, $O(n^3)$, que levou até
+\tempoPreparoMax{}\,ms.
+
+\begin{figure}[H]
+\centering
+\graficoGonzalezN
+\caption{Tempo de Gonzalez com $n$ inícios em função de $n\cdot|V|\cdot k = n^2 k$ (escala log-log).}\label{fig:gzn}
+\end{figure}
+
+\paragraph{Método exato.} O tempo do método exato varia em várias ordens de grandeza -- de
+milissegundos até o limite de \limiteTexto{} -- e \emph{não} cresce de forma regular com $|V|$
+(Figura~\ref{fig:tempos}). Das \nResolvidas{} instâncias resolvidas, \nResolvidasRapidas{} levaram
+menos de 1\,s. O que determina a dificuldade é a combinação de $n$ e $k$:
+\begin{itemize}
+  \item com $k=5$ (instâncias 1, 6, 11, 16, 21, 26, 31, 35 e 38), a árvore de busca tem no máximo
+        5 níveis e o limite por empacotamento poda quase tudo; o método resolve todas em
+        milissegundos, independentemente de $|V|$;
+  \item com $k$ grande em relação a $n$ ($k\approx n/3$, como nas instâncias 5, 10, 15, 20, 25 e
+        30), o raio ótimo é pequeno, as vizinhanças $N_r[u]$ têm poucos vértices, a eliminação de
+        dominados remove muitos candidatos e o empacotamento fica muito próximo de $k$; essas
+        instâncias também são resolvidas rapidamente (a mais lenta, a 15, em cerca de 1\,s);
+  \item as instâncias difíceis são as de $k$ intermediário. Com $k=10$ e $|V|\ge 500$
+        (instâncias 22, 27, 32, 36 e 39), o método provou o ótimo, mas levou de 2,5\,s a 109\,s.
+        Com $k\approx n/10$ e $|V|\ge 400$ estão quatro das cinco instâncias que atingiram o
+        limite de tempo (18, 23, 33 e 40) e a instância 28, resolvida em 58\,s; a quinta é a 19
+        ($|V|=400$, $k=n/5$). Nelas cada vértice tem dezenas de candidatos, a árvore tem dezenas
+        de níveis e o limite inferior por empacotamento fica distante de $k$. A instância 37
+        ($|V|=800$, $k=80$) é uma exceção: foi resolvida em 53\,ms, com apenas 4.799 nós, contra
+        mais de 250 milhões de nós sem conclusão na instância 40, de tamanho parecido; isso mostra
+        que a estrutura do grafo também pesa, e não só os valores de $n$ e $k$. Já com $k=n/5$ e
+        $|V|\ge 500$ (instâncias 24, 29 e 34) o método resolveu tudo em menos de 100\,ms.
+\end{itemize}
+O custo se concentra nos problemas de decisão com $r$ próximo de $r^*$: para valores bem
+menores que o ótimo, o limite por empacotamento já prova a inviabilidade na raiz, e para valores
+bem maiores uma solução é encontrada rapidamente. Nas cinco instâncias que atingiram o limite de
+tempo, a busca não chegou nem a encontrar uma solução com raio $r^*$ (o raio devolvido ficou
+acima do ótimo) nem a provar que $r^*-1$ é inviável. Esse comportamento exponencial no pior caso é
+esperado, já que o problema é NP-difícil, e é o que justifica um método aproximado para instâncias
+maiores.
+
+\paragraph{Comparação.} Somando as 40 instâncias, o método exato levou \tempoExatoTotal{}\,min,
+enquanto Gonzalez com $n$ inícios levou no máximo \tempoGznMax{}\,ms por instância. Nas instâncias
+fáceis os dois tempos são da mesma ordem de grandeza; nas difíceis, o exato chega a ser cerca de
+$5\times 10^4$ vezes mais lento que Gonzalez com $n$ inícios, e o seu tempo cresce de forma
+imprevisível com o tamanho da instância, enquanto o de Gonzalez cresce de forma polinomial e
+regular. Em troca, Gonzalez entrega raios em média \razaoNMedia{} vezes o ótimo. Os dois métodos também se complementam: Gonzalez fornece ao exato
+o limite superior inicial e o limite inferior $\lceil D/2\rceil$, que reduzem o intervalo da busca
+binária.

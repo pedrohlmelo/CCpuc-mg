@@ -1,0 +1,366 @@
+\documentclass[a4paper,11pt]{article}
+
+\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{float}
+\usepackage{pgfplots}
+\usepackage{tikz}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[hidelinks]{hyperref}
+
+\pgfplotsset{compat=1.18}
+
+\floatname{algorithm}{Algoritmo}
+\renewcommand{\listalgorithmname}{Lista de algoritmos}
+\algrenewcommand\algorithmicwhile{\textbf{enquanto}}
+\algrenewcommand\algorithmicdo{\textbf{faça}}
+\algrenewcommand\algorithmicfor{\textbf{para}}
+\algrenewcommand\algorithmicforall{\textbf{para todo}}
+\algrenewcommand\algorithmicif{\textbf{se}}
+\algrenewcommand\algorithmicthen{\textbf{então}}
+\algrenewcommand\algorithmicelse{\textbf{senão}}
+\algrenewcommand\algorithmicreturn{\textbf{retorne}}
+\algrenewcommand\algorithmicend{\textbf{fim}}
+\algrenewcommand\algorithmicrepeat{\textbf{repita}}
+\algrenewcommand\algorithmicuntil{\textbf{até que}}
+
+\newtheorem{proposicao}{Proposição}
+
+\lstset{basicstyle=\ttfamily\small, columns=fullflexible, frame=single, breaklines=true}
+
+\input{config.tex}
+\input{resultados.tex}
+
+\title{\textbf{Trabalho Prático 02}\\[2pt]
+\large O problema dos $k$-centros: um método exato e um método aproximado}
+\author{Bernardo Barbosa Heronville \and Luiz Felipe Volpi \and Pedro Henrique Lopes de Melo\\[6pt]
+\small Teoria dos Grafos e Computabilidade -- Prof. Zenilton Kleber Gonçalves do Patrocínio Júnior\\
+\small Ciência da Computação -- PUC Minas}
+\date{Dezembro de 2026}
+
+\begin{document}
+\sloppy
+
+\maketitle
+
+\begin{abstract}
+Este trabalho implementa, em Java, duas formas de resolver o problema dos $k$-centros: um método
+exato, que combina busca binária sobre os valores de distância com um \emph{branch-and-bound} não
+recursivo para o problema de decisão associado, e o método aproximado de Gonzalez (1985), que
+garante um raio no máximo duas vezes o ótimo. Os dois métodos foram testados nas 40 instâncias
+de $p$-medianas da OR-Library, transformadas em grafos completos pelo algoritmo de Floyd-Warshall.
+Com limite de \limiteTexto{} por instância, o método exato provou o ótimo em \nResolvidas{} das 40
+instâncias. Os ótimos coincidem com a Tabela~1 do enunciado, exceto na instância 13, em que o ótimo
+é 36, e não 35, o que foi confirmado por programação linear inteira. O método de Gonzalez executou em
+milissegundos em todas as instâncias, com raio médio igual a \razaoUmMedia{} vezes o ótimo a partir
+de um único vértice inicial e \razaoNMedia{} vezes o ótimo escolhendo o melhor entre os $n$ vértices
+iniciais.
+\end{abstract}
+
+\section{Introdução}
+
+Seja $G=(V,E)$ um grafo completo com custos $d:V\times V\to\mathbb{R}^+$ nas arestas, com
+$d(v,v)=0$, e seja $k$ um inteiro positivo. Para um conjunto de centros $C\subseteq V$, a distância
+de um vértice $v$ ao conjunto é $d(v,C)=\min_{c\in C} d(v,c)$, e o \emph{raio} da solução é
+\[
+  r(C) = \max_{v\in V} d(v,C).
+\]
+O \emph{problema dos $k$-centros} consiste em encontrar $C\subseteq V$ com $|C|\le k$ que minimize
+$r(C)$. Cada escolha de centros define implicitamente uma partição de $V$ em \emph{clusters}: cada
+vértice é atribuído ao centro mais próximo, com empates resolvidos arbitrariamente.
+
+O problema é NP-difícil, e para custos que respeitam a desigualdade triangular nenhum algoritmo
+polinomial garante razão de aproximação menor que 2, a menos que P\,=\,NP (Hsu e Nemhauser, 1979).
+Por isso o enunciado pede duas abordagens: uma exata, capaz de obter o ótimo em instâncias
+pequenas, e uma aproximada, capaz de obter soluções razoáveis mesmo quando o método exato não é
+viável.
+
+O restante do texto está organizado assim: a Seção~\ref{sec:instancias} descreve a preparação das
+instâncias; a Seção~\ref{sec:aproximado} apresenta o método de Gonzalez; a
+Seção~\ref{sec:exato} apresenta o método exato; a Seção~\ref{sec:implementacao} descreve a
+implementação; a Seção~\ref{sec:experimentos} apresenta os experimentos e a análise comparativa; e
+a Seção~\ref{sec:conclusao} conclui.
+
+\section{Preparação das instâncias}\label{sec:instancias}
+
+As instâncias são os arquivos \texttt{pmed1.txt} a \texttt{pmed40.txt} da OR-Library, criados por
+Beasley (1985) para o problema (não capacitado) das $p$-medianas. Cada arquivo começa com o
+número de vértices $n$, o número de arestas $m$ e o valor $p$, que aqui é usado como $k$; em
+seguida vem uma linha $i\ j\ c$ para cada aresta. Os arquivos descrevem grafos esparsos, e não
+grafos completos, e podem conter a mesma aresta mais de uma vez.
+
+Seguindo a descrição da OR-Library (\texttt{pmedinfo.html}), a matriz de custos é construída assim:
+\begin{enumerate}
+  \item $c(i,j)\gets\infty$ para todo $i\ne j$ e $c(i,i)\gets 0$;
+  \item cada linha $i\ j\ c$ do arquivo é lida \emph{na ordem} e faz $c(i,j)\gets c$ e
+        $c(j,i)\gets c$; assim, se uma aresta aparece repetida, vale o último custo;
+  \item o algoritmo de Floyd-Warshall é aplicado à matriz, que passa a conter a distância
+        do caminho mínimo entre cada par de vértices.
+\end{enumerate}
+O resultado é um grafo completo cujos custos, por serem distâncias de caminho mínimo, respeitam a
+desigualdade triangular, o que é usado tanto pela garantia do método de Gonzalez quanto pela poda
+do método exato. Todos os 40 grafos são conexos, de modo que nenhuma distância fica infinita. O
+preparo custa $O(n^3)$ e levou no máximo \tempoPreparoMax{}\,ms (instâncias com $n=900$).
+
+Os raios ótimos usados para avaliar os métodos são os da Tabela~1 do enunciado. O arquivo
+\texttt{pmedopt.txt} da OR-Library não foi usado, pois contém os ótimos das $p$-medianas, que têm
+outra função objetivo.
+
+\section{Método aproximado: algoritmo de Gonzalez}\label{sec:aproximado}
+
+O método aproximado escolhido é o algoritmo guloso de Gonzalez (1985), também conhecido como
+\emph{farthest-first traversal}: o primeiro centro é um vértice qualquer, e cada centro seguinte é
+o vértice mais distante dos centros já escolhidos (Algoritmo~\ref{alg:gonzalez}).
+
+\begin{algorithm}[H]
+\caption{Gonzalez$(G, d, k, s)$}\label{alg:gonzalez}
+\begin{algorithmic}[1]
+\State $C \gets \{s\}$
+\ForAll{$v \in V$} \State $\mathit{dist}[v] \gets d(v,s)$ \EndFor
+\For{$i \gets 2$ \textbf{até} $k$}
+  \State $f \gets \arg\max_{v\in V} \mathit{dist}[v]$
+  \State $C \gets C \cup \{f\}$
+  \ForAll{$v \in V$} \State $\mathit{dist}[v] \gets \min(\mathit{dist}[v], d(v,f))$ \EndFor
+\EndFor
+\State \Return $C$, com raio $\max_{v} \mathit{dist}[v]$
+\end{algorithmic}
+\end{algorithm}
+
+O vetor $\mathit{dist}$ guarda, para cada vértice, a distância ao centro mais próximo já escolhido,
+e é atualizado em $O(n)$ a cada novo centro. O algoritmo custa, portanto, $O(nk)$ sobre a matriz
+de distâncias já calculada.
+
+\begin{proposicao}
+Se $d$ respeita a desigualdade triangular, o conjunto $C$ devolvido por Gonzalez satisfaz
+$r(C)\le 2\,r^*$, em que $r^*$ é o raio ótimo.
+\end{proposicao}
+\begin{proof}
+Seja $f$ o vértice mais distante de $C$ ao final, com $D=d(f,C)=r(C)$. Como cada centro foi
+escolhido como o mais distante dos anteriores, e essas distâncias só diminuem, os $k+1$ vértices
+$C\cup\{f\}$ estão a distância pelo menos $D$ dois a dois. Numa solução ótima, com $k$ centros, dois
+deles, digamos $u$ e $w$, são atendidos pelo mesmo centro $c^*$. Pela desigualdade triangular,
+$D\le d(u,w)\le d(u,c^*)+d(c^*,w)\le 2r^*$.
+\end{proof}
+
+O mesmo argumento dá um \emph{limite inferior}: se $D$ é a distância do $(k+1)$-ésimo vértice que
+Gonzalez escolheria, então $r^*\ge\lceil D/2\rceil$ (os custos são inteiros). Esse limite é usado
+pelo método exato.
+
+Como o resultado depende do vértice inicial $s$, foram avaliadas duas variantes:
+\begin{itemize}
+  \item \textbf{Gonzalez (1 início)}: $s$ é o vértice 1, com custo $O(nk)$;
+  \item \textbf{Gonzalez ($n$ inícios)}: o algoritmo é executado a partir de cada um dos $n$
+        vértices e fica a solução de menor raio, com custo $O(n^2k)$. A garantia de razão 2 continua
+        valendo, e na prática o raio melhora bastante.
+\end{itemize}
+
+\section{Método exato}\label{sec:exato}
+
+\subsection{Redução a uma sequência de problemas de decisão}
+
+O raio ótimo é sempre uma das distâncias $d(u,v)$ do grafo, pois é a distância de algum vértice a
+algum centro. Seja $R = \{r_1 < r_2 < \dots\}$ o conjunto ordenado dos valores distintos da matriz
+de distâncias. Para um valor $r$, o \emph{problema de decisão} pergunta se existe $C$ com $|C|\le
+k$ e $r(C)\le r$. Definindo a vizinhança fechada
+\[
+  N_r[u] = \{v\in V : d(u,v)\le r\},
+\]
+a resposta é \emph{sim} se, e somente se, existem $k$ vizinhanças $N_r[c_1],\dots,N_r[c_k]$ que
+cobrem $V$, isto é, se o grafo $G_r=(V,\{uv: d(u,v)\le r\})$ tem um conjunto dominante de tamanho
+no máximo $k$. A resposta é monotônica em $r$, então o raio ótimo é o menor $r\in R$ com resposta
+\emph{sim}, e pode ser encontrado por busca binária sobre $R$.
+
+A busca binária começa com o intervalo $[\mathrm{LI},\mathrm{LS}]$, em que $\mathrm{LS}$ é o raio
+da melhor solução de Gonzalez com $n$ inícios (uma solução viável) e $\mathrm{LI}=\lceil D/2\rceil$
+é o limite inferior da Seção~\ref{sec:aproximado}. Sempre que o problema de decisão responde
+\emph{sim} para $r$, a solução encontrada pode ter raio menor que $r$, e o limite superior passa a
+ser esse raio.
+
+\subsection{Branch-and-bound para o problema de decisão}
+
+O problema de decisão é resolvido por uma busca em profundidade \emph{não recursiva}, com uma pilha
+explícita de quadros. Cada quadro corresponde a um vértice $u$ ainda não coberto e guarda a lista
+de candidatos a centro que podem cobri-lo ($N_r[u]$) e o índice do próximo candidato a testar.
+Todo conjunto dominante precisa conter algum vértice de $N_r[u]$, então ramificar sobre esses
+candidatos não perde soluções. As regras usadas em cada nó da busca são:
+
+\begin{enumerate}
+  \item \textbf{Sucesso}: se todos os vértices estão cobertos, os centros da pilha formam uma
+        solução com raio $\le r$.
+  \item \textbf{Esgotamento}: se já há $k$ centros na pilha e algum vértice está descoberto, o nó
+        falha.
+  \item \textbf{Escolha do vértice}: entre os vértices descobertos, ramifica-se sobre aquele com
+        menos candidatos permitidos (\emph{fail-first}); se algum vértice descoberto não tem
+        candidato permitido, o nó falha.
+  \item \textbf{Proibição de candidatos já testados}: depois que o ramo com centro $c$ é
+        totalmente explorado, $c$ fica proibido nos ramos irmãos seguintes e em suas subárvores,
+        pois toda solução contendo $c$ já foi examinada. Isso evita gerar o mesmo conjunto de
+        centros em ordens diferentes. A proibição é desfeita quando o quadro sai da pilha.
+  \item \textbf{Limite inferior por empacotamento}: escolhe-se, de forma gulosa, um conjunto $P$
+        de vértices descobertos cujos conjuntos de candidatos permitidos são disjuntos dois a
+        dois (os vértices são examinados em ordem crescente de $|N_r[u]|$). Nenhum centro cobre
+        dois vértices de $P$, então são necessários pelo menos $|P|$ centros novos. Se $|P|$ é
+        maior que o número de centros restantes, o nó falha.
+  \item \textbf{Ordem dos candidatos}: os candidatos são testados em ordem decrescente do número
+        de vértices descobertos que cobrem, para encontrar soluções mais cedo quando elas existem.
+\end{enumerate}
+
+Antes da busca, uma redução elimina \textbf{candidatos dominados}: se $N_r[c]\subseteq N_r[c']$
+para $c\ne c'$ (com empate resolvido pelo menor índice), toda solução que usa $c$ continua válida
+trocando $c$ por $c'$, então $c$ pode ser proibido desde a raiz. Como $c\in N_r[c]$, basta comparar
+$c$ com os vértices $c'\in N_r[c]$; as vizinhanças são representadas como vetores de bits, e a
+inclusão é testada palavra a palavra.
+
+Uma versão anterior usava, na regra 5, o empacotamento por distância (vértices com $d(u,w)>2r$, que
+pela desigualdade triangular não podem ter centro comum) e não eliminava dominados. Com limite de
+20\,s por instância, essa versão provou o ótimo em apenas 15 das 40 instâncias; as duas
+mudanças acima reduziram o número de nós em até quatro ordens de grandeza (na instância 8, de mais
+de 92 milhões de nós sem conclusão para 4.761 nós).
+
+O Algoritmo~\ref{alg:exato} resume o método.
+
+\begin{algorithm}[H]
+\caption{Exato$(G, d, k)$}\label{alg:exato}
+\begin{algorithmic}[1]
+\State $R \gets$ valores distintos de $d$, em ordem crescente
+\State $(C_{\mathrm{melhor}}, \mathrm{LS}) \gets$ melhor solução de Gonzalez com $n$ inícios
+\State $\mathit{lo} \gets$ índice de $\lceil D/2\rceil$ em $R$; \quad $\mathit{hi} \gets$ índice de $\mathrm{LS}$ em $R$
+\While{$\mathit{lo} < \mathit{hi}$}
+  \State $\mathit{meio} \gets \lfloor(\mathit{lo}+\mathit{hi})/2\rfloor$
+  \State $C \gets$ \Call{Decide}{$R[\mathit{meio}]$}
+  \If{o tempo limite foi atingido} \textbf{interrompa} \EndIf
+  \If{$C \ne \textsc{nulo}$}
+    \State $C_{\mathrm{melhor}} \gets C$; \quad $\mathit{hi} \gets$ índice de $r(C)$ em $R$
+  \Else
+    \State $\mathit{lo} \gets \mathit{meio}+1$
+  \EndIf
+\EndWhile
+\State \Return $C_{\mathrm{melhor}}$ (ótimo se a busca não foi interrompida; senão, $r^*\in[R[\mathit{lo}], r(C_{\mathrm{melhor}})]$)
+\Statex
+\Function{Decide}{$r$}
+  \State calcula $N_r[u]$ para todo $u$; proíbe os candidatos dominados; esvazia a pilha
+  \Repeat
+    \If{todos os vértices estão cobertos} \Return centros da pilha \EndIf
+    \If{o nó não falha pelas regras 2, 3 e 5}
+      \State empilha um quadro para o vértice descoberto $u$ com menos candidatos permitidos
+    \EndIf
+    \State \textbf{avança}: no quadro do topo, remove e proíbe o centro atual e aplica o
+           próximo candidato; se não há mais candidatos, libera as proibições do quadro,
+           desempilha e repete no quadro de baixo
+  \Until{a pilha ficar vazia}
+  \State \Return \textsc{nulo}
+\EndFunction
+\end{algorithmic}
+\end{algorithm}
+
+No pior caso a busca examina $O\!\left(\binom{n}{k}\right)$ conjuntos de centros por chamada, o
+que é exponencial; as podas reduzem muito o número de nós na prática, mas não mudam essa ordem.
+Por isso o método recebe um \emph{limite de tempo} por instância. Ao atingi-lo, ele devolve a
+melhor solução encontrada e o intervalo $[\mathrm{LI},\mathrm{LS}]$ provado até então, que contém o
+raio ótimo.
+
+\section{Implementação}\label{sec:implementacao}
+
+O código foi escrito em Java, sem bibliotecas externas, e está na pasta \texttt{codigo/}:
+
+\begin{itemize}
+  \item \texttt{Instancia}: lê um arquivo \texttt{pmed}, monta a matriz de custos conforme a
+        Seção~\ref{sec:instancias} e aplica Floyd-Warshall; também calcula o raio de um conjunto
+        de centros;
+  \item \texttt{Gonzalez}: as duas variantes do método aproximado e o limite inferior
+        $\lceil D/2\rceil$;
+  \item \texttt{Exato}: a busca binária e o \emph{branch-and-bound} não recursivo;
+  \item \texttt{Solucao}: centros, raio, situação (ótimo provado ou não), limite inferior, nós
+        visitados e tempo;
+  \item \texttt{Main}: resolve uma instância e imprime os centros e raios encontrados;
+  \item \texttt{Experimentos}: executa os três métodos em cada uma das 40 instâncias e grava as
+        medições em \texttt{resultados/resultados.csv};
+  \item \texttt{Testes}: compara o método exato com uma enumeração completa de todos os
+        conjuntos de $k$ centros em 2.000 grafos aleatórios pequenos ($2\le n\le 14$), e verifica
+        que Gonzalez fica entre $r^*$ e $2r^*$.
+\end{itemize}
+
+A matriz de distâncias é um \texttt{int[n][n]}. No \emph{branch-and-bound}, cada vértice tem um
+contador de quantos centros da pilha o cobrem, o que permite adicionar e remover um centro $c$ em
+$O(|N_r[c]|)$, e cada candidato tem um contador de proibições. A pilha tem no máximo $k$ quadros,
+pois cada quadro corresponde a um centro.
+
+Os comandos para compilar e executar são:
+\begin{lstlisting}
+cd codigo
+javac *.java
+java Testes
+java Main ../instancias/pmed1.txt 60
+java Experimentos ../instancias 300 ../resultados/resultados.csv
+\end{lstlisting}
+O segundo argumento de \texttt{Main} e de \texttt{Experimentos} é o limite de tempo do método exato
+em segundos.
+
+\section{Experimentos e resultados}\label{sec:experimentos}
+
+Os experimentos foram executados em um \maquinaTexto. Cada instância foi resolvida pelos três
+métodos em sequência, com limite de \limiteTexto{} para o método exato. Os tempos medidos não
+incluem o preparo da instância, mostrado à parte; o tempo de Gonzalez com 1 início é a média de 200
+execuções, pois uma execução isolada leva menos de 1\,ms. O programa \texttt{Testes} terminou com
+\testesTexto.
+
+\subsection{Eficácia}
+
+A Tabela~\ref{tab:raios} mostra os raios obtidos, e a Figura~\ref{fig:razao} mostra a razão entre o
+raio obtido e o raio ótimo.
+
+\input{tabela_raios.tex}
+
+\begin{figure}[H]
+\centering
+\graficoRazao
+\caption{Razão entre o raio obtido e o raio ótimo (Raio* da Tabela~\ref{tab:raios}), por instância.}\label{fig:razao}
+\end{figure}
+
+\input{discussao_eficacia.tex}
+
+\subsection{Eficiência}
+
+A Tabela~\ref{tab:tempos} mostra os tempos, e a Figura~\ref{fig:tempos} os compara em escala
+logarítmica. As instâncias estão em ordem crescente de $|V|$, de 100 (instâncias 1--5) a 900
+(instâncias 38--40).
+
+\input{tabela_tempos.tex}
+
+\begin{figure}[H]
+\centering
+\graficoTempos
+\caption{Tempo de execução por instância (escala logarítmica).}\label{fig:tempos}
+\end{figure}
+
+\input{discussao_eficiencia.tex}
+
+\section{Conclusão}\label{sec:conclusao}
+
+\input{conclusao.tex}
+
+\section*{Referências}
+
+\begin{itemize}
+  \item J. E. Beasley. A note on solving large $p$-median problems. \emph{European Journal of
+        Operational Research}, 21:270--273, 1985.
+  \item J. E. Beasley. OR-Library: distributing test problems by electronic mail. \emph{Journal of
+        the Operational Research Society}, 41(11):1069--1072, 1990.
+        \url{http://people.brunel.ac.uk/~mastjjb/jeb/info.html}.
+  \item T. F. Gonzalez. Clustering to minimize the maximum intercluster distance.
+        \emph{Theoretical Computer Science}, 38:293--306, 1985.
+  \item W.-L. Hsu e G. L. Nemhauser. Easy and hard bottleneck location problems. \emph{Discrete
+        Applied Mathematics}, 1(3):209--215, 1979.
+  \item R. W. Floyd. Algorithm 97: Shortest path. \emph{Communications of the ACM}, 5(6):345, 1962.
+\end{itemize}
+
+\end{document}
